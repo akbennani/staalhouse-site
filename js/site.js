@@ -86,15 +86,89 @@
         })
         .catch(function(){if(my===seq)fail('We could not check these dates right now. Please try again, or email info@staalhouse.com.');});
     }
+    // ---- availability calendar (replaces the native date pickers when the booking API is on)
+    function buildCalendar(){
+      var row=a.closest('.row'); row.hidden=true;
+      a.required=false;l.required=false;
+      var box=document.createElement('div');box.className='cal';
+      box.innerHTML='<div class="cal-head"><button type="button" class="cal-prev" aria-label="Previous month">‹</button><b class="cal-title"></b><button type="button" class="cal-next" aria-label="Next month">›</button></div>'+
+        '<div class="cal-dow"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>'+
+        '<div class="cal-grid" role="grid"></div>'+
+        '<p class="cal-sum" aria-live="polite">Select your arrival date</p>'+
+        '<p class="cal-legend"><span class="lg free"></span>Available <span class="lg off"></span>Booked <button type="button" class="cal-clear">Clear dates</button></p>';
+      row.parentNode.insertBefore(box,row);
+      var grid=box.querySelector('.cal-grid'),title=box.querySelector('.cal-title'),sum=box.querySelector('.cal-sum');
+      var days={},loaded={},maxDate=null,todayS=new Date().toISOString().slice(0,10);
+      var view=new Date(todayS.slice(0,7)+'-01T00:00:00Z'),arr=null,dep=null;
+      function ds(d){return d.toISOString().slice(0,10);}
+      function add(s,n){return ds(new Date(Date.parse(s+'T00:00:00Z')+n*864e5));}
+      function nice(s){return new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});}
+      function load(from){
+        var key=from.slice(0,7);if(loaded[key])return loaded[key];
+        loaded[key]=fetch(api+'/availability?'+new URLSearchParams({home:f.dataset.home,from:from})).then(function(r){return r.json();}).then(function(j){
+          if(j.maxDate)maxDate=j.maxDate;(j.days||[]).forEach(function(d){days[d.date]=d;});
+        }).catch(function(){delete loaded[key];sum.textContent='Could not load availability. Please try again, or email info@staalhouse.com.';});
+        return loaded[key];
+      }
+      // last possible departure after arrival s: the day after the last free night in a row
+      function lastDep(s){var t=s;while(true){var n=add(t,1);var d=days[t];if(!d||!d.available)return t===s?null:t;if(!days[n])return n;t=n;}}
+      function canCheckin(s){var d=days[s];return d&&d.checkin&&s>=todayS;}
+      function canCheckout(s){
+        if(!arr||s<=arr)return false;
+        var dd=days[s];if(dd&&!dd.checkout)return false;
+        var n=Math.round((Date.parse(s)-Date.parse(arr))/864e5);if(n<(days[arr].minStay||1))return false;
+        for(var t=arr;t<s;t=add(t,1)){if(!days[t]||!days[t].available)return false;}
+        return true;
+      }
+      function render(){
+        var y=view.getUTCFullYear(),m=view.getUTCMonth();
+        title.textContent=view.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+        var first=new Date(Date.UTC(y,m,1)),pad=(first.getUTCDay()+6)%7,n=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+        var h='';for(var i=0;i<pad;i++)h+='<span></span>';
+        for(var k=1;k<=n;k++){
+          var s=ds(new Date(Date.UTC(y,m,k))),d=days[s],cls=[],ok=false,lbl=nice(s);
+          var past=s<todayS,free=d&&d.available&&!past;
+          if(!d||past||!d.available)cls.push('off');
+          if(!arr||dep){ok=canCheckin(s);if(free&&!ok)cls.push('nocheckin');}
+          else{ok=canCheckout(s)||canCheckin(s);if(canCheckout(s))cls.push('dep-ok');}
+          if(arr&&s===arr)cls.push('sel','start');
+          if(dep&&s===dep)cls.push('sel','end');
+          if(arr&&dep&&s>arr&&s<dep)cls.push('range');
+          if(s===todayS)cls.push('today');
+          h+='<button type="button" data-d="'+s+'" class="'+cls.join(' ')+'"'+(ok?'':' disabled')+' aria-label="'+lbl+(free?', available':', not available')+'">'+k+'</button>';
+        }
+        grid.innerHTML=h;
+        box.querySelector('.cal-prev').disabled=ds(view)<=todayS.slice(0,7)+'-01';
+        box.querySelector('.cal-next').disabled=!!maxDate&&ds(new Date(Date.UTC(y,m+1,1)))>maxDate;
+        if(!arr)sum.textContent='Select your arrival date';
+        else if(!dep){var ms=days[arr].minStay||1;sum.textContent='Arrive '+nice(arr)+'. Now select your departure date'+(ms>1?' (minimum '+ms+' nights)':'')+'.';}
+        else{var nn=Math.round((Date.parse(dep)-Date.parse(arr))/864e5);sum.textContent=nice(arr)+' → '+nice(dep)+' · '+nn+' night'+(nn>1?'s':'');}
+      }
+      function show(){var y=view.getUTCFullYear(),m=view.getUTCMonth();grid.classList.add('busy');
+        Promise.all([load(ds(view)<todayS?todayS:ds(view)),load(ds(new Date(Date.UTC(y,m+1,1))))]).then(function(){grid.classList.remove('busy');render();});render();}
+      box.querySelector('.cal-prev').onclick=function(){view=new Date(Date.UTC(view.getUTCFullYear(),view.getUTCMonth()-1,1));show();};
+      box.querySelector('.cal-next').onclick=function(){view=new Date(Date.UTC(view.getUTCFullYear(),view.getUTCMonth()+1,1));show();};
+      box.querySelector('.cal-clear').onclick=function(){arr=dep=null;a.value=l.value='';getQuote();render();};
+      grid.addEventListener('click',function(e){
+        var b2=e.target.closest('button[data-d]');if(!b2||b2.disabled)return;var s=b2.dataset.d;
+        if(arr&&!dep&&canCheckout(s)){dep=s;a.value=arr;l.value=dep;getQuote();}
+        else{arr=s;dep=null;a.value=l.value='';getQuote();var ld=lastDep(s);if(ld&&!days[ld])load(ld);}
+        render();
+      });
+      show();
+      return {ready:function(){return !!(a.value&&l.value);}};
+    }
     if(api){
       btn.textContent='Book and pay deposit';btn.disabled=true;
       note.textContent='Live availability and prices. You pay 1/3 now through Stripe, with iDEAL | Wero, card or Apple Pay; the rest is due on arrival. Booking is confirmed straight away.';
-      [a,l,g].forEach(function(el){el.addEventListener('change',getQuote);});
+      g.addEventListener('change',getQuote);
+      var calendar=buildCalendar();
     }
     f.addEventListener('submit',function(e){
       e.preventDefault(); if(!f.reportValidity())return;
       var d=new FormData(f);
       if(api){
+        if(!calendar.ready()){qbox.hidden=false;qbox.className='quote err';qbox.textContent='Please select your arrival and departure dates in the calendar.';return;}
         if(!quoted)return;
         btn.disabled=true;btn.textContent='Opening secure payment…';
         fetch(api+'/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({home:f.dataset.home,arrive:d.get('arrive'),leave:d.get('leave'),guests:d.get('guests'),name:d.get('name'),email:d.get('email'),message:d.get('message')||''})})
