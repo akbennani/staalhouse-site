@@ -26,6 +26,10 @@ export default {
         const p = Object.fromEntries(url.searchParams);
         return json(await quote(env, p), 200, cors);
       }
+      if (url.pathname === '/availability' && req.method === 'GET') {
+        const p = Object.fromEntries(url.searchParams);
+        return json(await availability(env, p), 200, { ...cors, 'Cache-Control': 'public, max-age=60' });
+      }
       if (url.pathname === '/checkout' && req.method === 'POST') {
         return json(await checkout(env, await req.json()), 200, cors);
       }
@@ -119,6 +123,30 @@ async function priceStay(env, v, { ignoreNote } = {}) {
   // Guests pay 1/3 of the total (incl. tourist tax) online; the rest on arrival.
   const deposit = Math.round(total / 3);
   return { nightly, stay, cleaning, tax, taxRate: rate, total, deposit, balance: total - deposit, currency: 'EUR' };
+}
+
+// Day-by-day availability for the calendar on the site (no prices, just what can be picked).
+async function availability(env, p) {
+  const home = HOMES[p.home];
+  if (!home) throw new UserError('Unknown home.');
+  const today = new Date(iso(new Date()) + 'T00:00:00Z');
+  let from = p.from ? parseDate(p.from, 'start') : today;
+  if (from < today) from = today;
+  const last = new Date(today.getTime() + Number(env.MAX_DAYS_AHEAD) * DAY);
+  let to = new Date(from.getTime() + 62 * DAY);
+  if (to > last) to = last;
+  if (to <= from) return { days: [] };
+  const days = await calendar(env, home, from, to);
+  return {
+    maxDate: iso(last),
+    days: Object.values(days).map((d) => ({
+      date: d.date,
+      available: !!d.status.available,
+      checkin: !!d.status.available && !d.closed_for_checkin,
+      checkout: !d.closed_for_checkout,
+      minStay: d.min_stay || 1,
+    })),
+  };
 }
 
 async function quote(env, p) {
