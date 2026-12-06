@@ -264,3 +264,13 @@ body.locked{overflow:hidden}
 .before .walk{margin-top:6px}
 .before .know{margin-bottom:22px}
 @media (max-width:980px){.before{position:static}.layout.part2 .before{border-top:1px solid var(--line);padding-top:32px}}
+
+/* live quote */
+.quote{font-size:14px;line-height:1.5;padding:14px;border:1px solid var(--line);background:var(--ground)}
+.quote.err{border-color:var(--brass)}
+.quote .ok-line{font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 8px}
+.quote dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}
+.quote dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.quote .tot{border-top:1px solid var(--line);padding-top:6px;margin-top:4px;font-weight:600}
+.quote .dep{font-weight:600}
+button[disabled]{opacity:.5;cursor:not-allowed}

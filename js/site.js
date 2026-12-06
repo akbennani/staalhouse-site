@@ -59,9 +59,50 @@
     var a=f.querySelector('[name=arrive]'),l=f.querySelector('[name=leave]');
     var today=new Date().toISOString().slice(0,10);a.min=today;l.min=today;
     a.addEventListener('change',function(){if(a.value){var d=new Date(a.value);d.setDate(d.getDate()+2);l.min=d.toISOString().slice(0,10);if(!l.value||l.value<l.min)l.value=l.min;}});
+    var meta=document.querySelector('meta[name=booking-api]'),api=meta&&meta.content.replace(/\/$/,'');
+    var btn=f.querySelector('button[type=submit]'),note=f.querySelector('.note'),qbox=f.querySelector('.quote');
+    var eur=function(c){return '€'+(c/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});};
+    var quoted=null,seq=0;
+    function fail(msg){qbox.hidden=false;qbox.className='quote err';qbox.textContent=msg;quoted=null;btn.disabled=true;}
+    function getQuote(){
+      if(!api)return;
+      quoted=null;btn.disabled=true;
+      if(!a.value||!l.value){qbox.hidden=true;return;}
+      var my=++seq;qbox.hidden=false;qbox.className='quote';qbox.textContent='Checking availability…';
+      fetch(api+'/quote?'+new URLSearchParams({home:f.dataset.home,arrive:a.value,leave:l.value,guests:g.value}))
+        .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+        .then(function(res){
+          if(my!==seq)return;
+          if(!res.ok)return fail(res.j.error||'These dates cannot be booked online.');
+          var q=res.j;quoted=q;btn.disabled=false;
+          qbox.className='quote ok';
+          qbox.innerHTML='<p class="ok-line">Available</p><dl>'+
+            '<dt>'+q.nights+' nights</dt><dd>'+eur(q.stay)+'</dd>'+
+            (q.cleaning?'<dt>Cleaning</dt><dd>'+eur(q.cleaning)+'</dd>':'')+
+            '<dt>Tourist tax ('+(+(q.taxRate*100).toFixed(1))+'%)</dt><dd>'+eur(q.tax)+'</dd>'+
+            '<dt class="tot">Total</dt><dd class="tot">'+eur(q.total)+'</dd>'+
+            '<dt class="dep">Pay now (1/3 deposit)</dt><dd class="dep">'+eur(q.deposit)+'</dd>'+
+            '<dt>Due on arrival</dt><dd>'+eur(q.balance)+'</dd></dl>';
+        })
+        .catch(function(){if(my===seq)fail('We could not check these dates right now. Please try again, or email info@staalhouse.com.');});
+    }
+    if(api){
+      btn.textContent='Book and pay deposit';btn.disabled=true;
+      note.textContent='Live availability and prices. You pay 1/3 now through Stripe, with iDEAL | Wero, card or Apple Pay; the rest is due on arrival. Booking is confirmed straight away.';
+      [a,l,g].forEach(function(el){el.addEventListener('change',getQuote);});
+    }
     f.addEventListener('submit',function(e){
       e.preventDefault(); if(!f.reportValidity())return;
       var d=new FormData(f);
+      if(api){
+        if(!quoted)return;
+        btn.disabled=true;btn.textContent='Opening secure payment…';
+        fetch(api+'/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({home:f.dataset.home,arrive:d.get('arrive'),leave:d.get('leave'),guests:d.get('guests'),name:d.get('name'),email:d.get('email'),message:d.get('message')||''})})
+          .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+          .then(function(res){if(res.ok&&res.j.url){window.location.href=res.j.url;return;}btn.textContent='Book and pay deposit';fail(res.j.error||'Something went wrong. Please try again.');})
+          .catch(function(){btn.textContent='Book and pay deposit';btn.disabled=false;fail('Something went wrong. Please try again, or email info@staalhouse.com.');});
+        return;
+      }
       var body='Home: '+P.name+'\nArrive: '+d.get('arrive')+'\nLeave: '+d.get('leave')+'\nGuests: '+d.get('guests')+'\nName: '+d.get('name')+'\nEmail: '+d.get('email')+'\n\n'+(d.get('message')||'');
       f.querySelector('.sent').style.display='block';
       window.location.href='mailto:'+f.dataset.to+'?subject='+encodeURIComponent('Booking request · '+P.name)+'&body='+encodeURIComponent(body);
