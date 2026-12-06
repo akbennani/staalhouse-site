@@ -63,10 +63,12 @@
     var btn=f.querySelector('button[type=submit]'),note=f.querySelector('.note'),qbox=f.querySelector('.quote');
     var eur=function(c){return '€'+(c/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});};
     var quoted=null,seq=0;
-    function fail(msg){qbox.hidden=false;qbox.className='quote err';qbox.textContent=msg;quoted=null;btn.disabled=true;}
+    function coFail(msg){btn.disabled=false;btn.textContent=label();var e=qbox.querySelector('.co-err')||qbox.appendChild(document.createElement('p'));e.className='co-err';e.textContent=msg;}
+    function label(){return quoted?'Reserve · pay '+eur(quoted.deposit)+' now':'Reserve';}
+    function fail(msg){qbox.hidden=false;qbox.className='quote err';qbox.textContent=msg;quoted=null;btn.disabled=true;btn.textContent=label();}
     function getQuote(){
       if(!api)return;
-      quoted=null;btn.disabled=true;
+      quoted=null;btn.disabled=true;btn.textContent=label();
       if(!a.value||!l.value){qbox.hidden=true;return;}
       var my=++seq;qbox.hidden=false;qbox.className='quote';qbox.textContent='Checking availability…';
       fetch(api+'/quote?'+new URLSearchParams({home:f.dataset.home,arrive:a.value,leave:l.value,guests:g.value}))
@@ -74,21 +76,21 @@
         .then(function(res){
           if(my!==seq)return;
           if(!res.ok)return fail(res.j.error||'These dates cannot be booked online.');
-          var q=res.j;quoted=q;btn.disabled=false;
+          var q=res.j;quoted=q;btn.disabled=false;btn.textContent=label();
           qbox.className='quote ok';
           qbox.innerHTML='<p class="ok-line">Available</p><dl>'+
             '<dt>'+q.nights+' nights</dt><dd>'+eur(q.stay)+'</dd>'+
             (q.cleaning?'<dt>Cleaning</dt><dd>'+eur(q.cleaning)+'</dd>':'')+
             '<dt>Tourist tax ('+(+(q.taxRate*100).toFixed(1))+'%)</dt><dd>'+eur(q.tax)+'</dd>'+
             '<dt class="tot">Total</dt><dd class="tot">'+eur(q.total)+'</dd>'+
-            '<dt class="dep">Pay now (1/3 deposit)</dt><dd class="dep">'+eur(q.deposit)+'</dd>'+
-            '<dt>Due on arrival</dt><dd>'+eur(q.balance)+'</dd></dl>';
+            '<dt class="dep">Pay now to reserve (1/3)</dt><dd class="dep">'+eur(q.deposit)+'</dd>'+
+            '<dt>Pay on arrival (2/3)</dt><dd>'+eur(q.balance)+'</dd></dl>';
         })
         .catch(function(){if(my===seq)fail('We could not check these dates right now. Please try again, or email info@staalhouse.com.');});
     }
     // ---- availability calendar (replaces the native date pickers when the booking API is on)
     function buildCalendar(){
-      var row=a.closest('.row'); row.hidden=true;
+      var row=a.closest('.row'); row.hidden=true; row.style.display='none';
       a.required=false;l.required=false;
       var box=document.createElement('div');box.className='cal';
       box.innerHTML='<div class="cal-head"><button type="button" class="cal-prev" aria-label="Previous month">‹</button><b class="cal-title"></b><button type="button" class="cal-next" aria-label="Next month">›</button></div>'+
@@ -159,8 +161,8 @@
       return {ready:function(){return !!(a.value&&l.value);}};
     }
     if(api){
-      btn.textContent='Book and pay deposit';btn.disabled=true;
-      note.textContent='Live availability and prices. You pay 1/3 now through Stripe, with iDEAL | Wero, card or Apple Pay; the rest is due on arrival. Booking is confirmed straight away.';
+      btn.textContent=label();btn.disabled=true;
+      note.textContent='Pay 1/3 now to confirm your stay, the rest on arrival. Secure payment with iDEAL | Wero, card or Apple Pay.';
       g.addEventListener('change',getQuote);
       var calendar=buildCalendar();
     }
@@ -173,8 +175,8 @@
         btn.disabled=true;btn.textContent='Opening secure payment…';
         fetch(api+'/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({home:f.dataset.home,arrive:d.get('arrive'),leave:d.get('leave'),guests:d.get('guests'),name:d.get('name'),email:d.get('email'),message:d.get('message')||''})})
           .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
-          .then(function(res){if(res.ok&&res.j.url){window.location.href=res.j.url;return;}btn.textContent='Book and pay deposit';fail(res.j.error||'Something went wrong. Please try again.');})
-          .catch(function(){btn.textContent='Book and pay deposit';btn.disabled=false;fail('Something went wrong. Please try again, or email info@staalhouse.com.');});
+          .then(function(res){if(res.ok&&res.j.url){window.location.href=res.j.url;return;}coFail(res.j.error||'Something went wrong. Please try again.');})
+          .catch(function(){coFail('Something went wrong. Please try again, or email info@staalhouse.com.');});
         return;
       }
       var body='Home: '+P.name+'\nArrive: '+d.get('arrive')+'\nLeave: '+d.get('leave')+'\nGuests: '+d.get('guests')+'\nName: '+d.get('name')+'\nEmail: '+d.get('email')+'\n\n'+(d.get('message')||'');
