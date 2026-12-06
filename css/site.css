@@ -308,3 +308,10 @@ button[disabled]{opacity:.5;cursor:not-allowed}
 .ask[open] summary{margin-bottom:12px}
 .ask .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .ask-status{font-size:13px;color:var(--smoke);margin:0}
+.quote .co-err{margin:8px 0 0;color:var(--brass)}
+
+/* question link: secondary to booking, but easy to spot */
+.ask summary{color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px;font-weight:500}
+.ask summary::before{content:"✉";font-size:16px;color:var(--brass)}
+.ask summary span{text-decoration:underline;text-underline-offset:3px}
+[hidden]{display:none!important}
