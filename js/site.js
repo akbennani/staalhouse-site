@@ -88,7 +88,7 @@
     }
     if(api){
       btn.textContent='Book and pay deposit';btn.disabled=true;
-      note.textContent='Live availability and prices. You pay 1/3 now through Stripe (iDEAL, card, Apple Pay); the rest is due on arrival. Booking is confirmed straight away.';
+      note.textContent='Live availability and prices. You pay 1/3 now through Stripe, with iDEAL | Wero, card or Apple Pay; the rest is due on arrival. Booking is confirmed straight away.';
       [a,l,g].forEach(function(el){el.addEventListener('change',getQuote);});
     }
     f.addEventListener('submit',function(e){
