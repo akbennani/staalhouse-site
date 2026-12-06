@@ -300,3 +300,11 @@ button[disabled]{opacity:.5;cursor:not-allowed}
 .cal-legend .lg.off{background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 5px)}
 .cal-legend .lg.off{margin-left:8px}
 .cal-clear{margin-left:auto;background:none;border:0;text-decoration:underline;color:var(--smoke);font-size:12px;cursor:pointer;padding:0}
+
+/* "just a question" form */
+.ask{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.ask summary{cursor:pointer;color:var(--smoke);text-decoration:underline;text-underline-offset:3px;list-style:none}
+.ask summary::-webkit-details-marker{display:none}
+.ask[open] summary{margin-bottom:12px}
+.ask .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.ask-status{font-size:13px;color:var(--smoke);margin:0}
