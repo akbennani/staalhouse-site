@@ -2,7 +2,7 @@ name: Deploy booking worker
 
 on:
   push:
-    branches: [main]
+    branches: [main, direct-booking-stripe]
     paths: ['worker/**', '.github/workflows/deploy-booking-worker.yml']
   workflow_dispatch:
 
