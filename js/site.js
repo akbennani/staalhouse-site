@@ -183,6 +183,26 @@
     });
   }
 
+  // ---- "just a question" form (Web3Forms; falls back to email when no key is set)
+  var ask=document.getElementById('ask');
+  if(ask){
+    var km=document.querySelector('meta[name=contact-key]'),key=km&&km.content,st=ask.querySelector('.ask-status'),sb=ask.querySelector('button[type=submit]');
+    ask.addEventListener('submit',function(e){
+      e.preventDefault(); if(!ask.reportValidity())return;
+      var d=new FormData(ask);
+      if(d.get('botcheck'))return;
+      if(!key){window.location.href='mailto:info@staalhouse.com?subject='+encodeURIComponent('Question · '+P.name)+'&body='+encodeURIComponent(d.get('message')+'\n\n'+d.get('name'));return;}
+      sb.disabled=true;st.textContent='Sending…';
+      fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
+        access_key:key,subject:'Question via staalhouse.com · '+P.name,from_name:'staalhouse.com',
+        name:d.get('name'),email:d.get('email'),replyto:d.get('email'),home:P.name,message:d.get('message'),botcheck:false})})
+        .then(function(r){return r.json();})
+        .then(function(j){if(j.success){ask.reset();st.textContent='Thank you, we have your message and will reply by email soon.';}else{throw 0;}})
+        .catch(function(){st.textContent='Sending failed. Please email us at info@staalhouse.com.';})
+        .then(function(){sb.disabled=false;});
+    });
+  }
+
   // ---- phone booking bar hides when the form is on screen
   var bar=document.querySelector('.mbar'),card=document.getElementById('book');
   if(bar&&card&&'IntersectionObserver' in window){

@@ -42,7 +42,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261206b">
+<link rel="stylesheet" href="css/site.css?v=20261206c">
+<meta name="contact-key" content="">
 <meta name="booking-api" content="https://staalhouse-booking.karim-bennani.workers.dev">
 </head>
 <body class="room">
@@ -111,6 +112,17 @@
           <p class="note">We reply within a few hours with availability, the total price and a secure payment link.</p>
           <p class="sent" role="status">Thank you. Your request is ready to send from your email app.</p>
         </form>
+        <details class="ask">
+          <summary>Just a question? Send us a message</summary>
+          <form id="ask" novalidate>
+            <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <label for="a-name">Name<input id="a-name" name="name" type="text" autocomplete="name" required></label>
+            <label for="a-email">Email<input id="a-email" name="email" type="email" autocomplete="email" required></label>
+            <label for="a-msg">Your question<textarea id="a-msg" name="message" required></textarea></label>
+            <button class="btn ghost" type="submit">Send message</button>
+            <p class="ask-status" role="status"></p>
+          </form>
+        </details>
       </aside>
     </div>
   </div>
@@ -197,6 +209,6 @@
 <div class="mbar"><p>The Designer Room<span>Oud-West · up to 2 guests</span></p><a class="btn" href="#book">Check dates</a></div>
 
 <script>window.PHOTOS={"name": "The Designer Room", "groups": [{"id": "room", "title": "The room", "photos": [{"src": "img/room-01.jpg", "alt": "The Designer Room in morning light", "w": 1800, "h": 1200}, {"src": "img/room-02.jpg", "alt": "Bed and window", "w": 1800, "h": 1200}, {"src": "img/room-07.jpg", "alt": "The room seen from the door", "w": 1800, "h": 1200}, {"src": "img/room-10.jpg", "alt": "The bed", "w": 1800, "h": 1200}, {"src": "img/room-13.jpg", "alt": "Bed, wardrobe and bistro table", "w": 1800, "h": 1200}, {"src": "img/room-20.jpg", "alt": "Window onto the street", "w": 1800, "h": 1200}, {"src": "img/room-04.jpg", "alt": "Plant on the windowsill", "w": 1800, "h": 1200}, {"src": "img/room-28.jpg", "alt": "Morning light", "w": 1800, "h": 1200}, {"src": "img/room-23.jpg", "alt": "Pillows and bedside lamp", "w": 1800, "h": 1200}, {"src": "img/room-24.jpg", "alt": "Bedside lamp", "w": 1800, "h": 1200}, {"src": "img/room-16.jpg", "alt": "Bedside table and wardrobe", "w": 1800, "h": 1200}, {"src": "img/room-08.jpg", "alt": "Bedside table", "w": 1200, "h": 1800}, {"src": "img/room-12.jpg", "alt": "Bedside seen from the door", "w": 1200, "h": 1800}]}, {"id": "table", "title": "Table for two", "photos": [{"src": "img/room-03.jpg", "alt": "Bistro table, TV and kettle corner", "w": 1800, "h": 1200}, {"src": "img/room-14.jpg", "alt": "Marble bistro table", "w": 1800, "h": 1200}]}, {"id": "bathroom", "title": "Ensuite bathroom", "photos": [{"src": "img/room-09.jpg", "alt": "Ensuite bathroom with washbasin", "w": 1800, "h": 1200}, {"src": "img/room-17.jpg", "alt": "Washbasin and towels", "w": 1800, "h": 1200}, {"src": "img/room-18.jpg", "alt": "Washbasin and toilet", "w": 1800, "h": 1200}, {"src": "img/room-15.jpg", "alt": "Rain shower", "w": 1200, "h": 1800}, {"src": "img/room-21.jpg", "alt": "Soap by the washbasin", "w": 1800, "h": 1200}, {"src": "img/room-22.jpg", "alt": "Soap dispenser", "w": 1800, "h": 1200}, {"src": "img/room-05.jpg", "alt": "Door to the bathroom", "w": 1800, "h": 1200}, {"src": "img/room-06.jpg", "alt": "The ensuite seen from the room", "w": 1800, "h": 1200}, {"src": "img/room-25.jpg", "alt": "Bathroom window", "w": 1200, "h": 1800}, {"src": "img/room-19.jpg", "alt": "From the bathroom into the room", "w": 1200, "h": 1800}]}, {"id": "details", "title": "Details", "photos": [{"src": "img/room-11.jpg", "alt": "Bed linen in the afternoon sun", "w": 1800, "h": 1200}, {"src": "img/room-26.jpg", "alt": "Fresh towels", "w": 1800, "h": 1200}, {"src": "img/room-27.jpg", "alt": "Towels on the windowsill", "w": 1800, "h": 1200}, {"src": "img/room-29.jpg", "alt": "Linen and cushion", "w": 1800, "h": 1200}]}, {"id": "street", "title": "The street", "photos": [{"src": "img/room-30.jpg", "alt": "The building in Oud-West", "w": 1800, "h": 1200}, {"src": "img/room-31.jpg", "alt": "The Reinier Claeszenstraat", "w": 1800, "h": 1200}]}]};</script>
-<script src="js/site.js?v=20261206b"></script>
+<script src="js/site.js?v=20261206c"></script>
 </body>
 </html>
