@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
+<meta name="booking-api" content="">
 </head>
 <body class="room">
 
@@ -63,8 +64,7 @@
       <aside class="card" id="book" aria-label="Check dates">
         <h3>Check dates</h3>
         <p class="sub">★ 4.91 on Airbnb · Guest favourite</p>
-        <!-- When Hospitable Direct is active, replace this form with the Hospitable booking widget for this home. -->
-        <form id="enquiry" data-max="2" data-to="info@staalhouse.com" novalidate>
+        <form id="enquiry" data-max="2" data-home="designer" data-to="info@staalhouse.com" novalidate>
           <div class="row">
             <label for="f-in">Arrive<input id="f-in" name="arrive" type="date" required></label>
             <label for="f-out">Leave<input id="f-out" name="leave" type="date" required></label>
@@ -75,6 +75,7 @@
           </div>
           <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
           <label for="f-msg">Anything we should know<textarea id="f-msg" name="message"></textarea></label>
+          <div class="quote" aria-live="polite" hidden></div>
           <button class="btn" type="submit">Request these dates</button>
           <p class="note">We reply within a few hours with availability, the total price and a secure payment link.</p>
           <p class="sent" role="status">Thank you. Your request is ready to send from your email app.</p>

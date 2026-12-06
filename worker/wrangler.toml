@@ -1,0 +1,21 @@
+name = "staalhouse-booking"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+SITE_ORIGIN = "https://staalhouse.com"
+# Amsterdam tourist tax, as a fraction of the stay price. 0.125 in 2026; 0.16 from 2027.
+TOURIST_TAX_2026 = "0.125"
+TOURIST_TAX_2027 = "0.16"
+# Discount on the Hospitable nightly price for direct bookings, as a fraction (0 = none).
+DIRECT_DISCOUNT = "0"
+# Cleaning fee per stay in cents, per home (0 = none).
+CLEANING_FEE_STAAL = "0"
+CLEANING_FEE_DESIGNER = "0"
+# How far ahead guests can book, in days.
+MAX_DAYS_AHEAD = "365"
+
+# Secrets (set with `wrangler secret put`, never in this file):
+#   STRIPE_SECRET_KEY       restricted key: Checkout Sessions write, Refunds write
+#   STRIPE_WEBHOOK_SECRET   whsec_... of the webhook endpoint
+#   HOSPITABLE_TOKEN        Hospitable Personal Access Token with Read + Write
