@@ -29,7 +29,7 @@ NUKI_SEND_HOURS_BEFORE = "47"
 NUKI_EARLY_HOURS = "4"
 NUKI_LATE_HOURS = "3"
 # "0" = test mode: codes are made in Nuki, but guests get no message. "1" = send codes to guests.
-NUKI_SEND_MESSAGES = "0"
+NUKI_SEND_MESSAGES = "1"
 
 # Minut noise alerts (src/minut.js). Minut's emails reach POST /minut-alert through ../apps-script/minut-to-worker.gs.
 MINUT_PROPERTY = "c38894d5-b84b-4819-a6d5-fea30183cc75"
