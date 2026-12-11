@@ -38,7 +38,7 @@ MINUT_GOOGLE_EMAIL_SHA256 = "643442bf5bd68da0282eb7d74c7ed958e1852d3e746bb5b67ea
 # The same guest message is not sent twice to a stay within this many minutes.
 MINUT_COOLDOWN_MINUTES = "60"
 # "0" = test mode: finds the guest and the text, but sends nothing. "1" = message guests.
-MINUT_SEND_MESSAGES = "0"
+MINUT_SEND_MESSAGES = "1"
 
 # Secrets (set with `wrangler secret put`, never in this file):
 #   STRIPE_SECRET_KEY       restricted key: Checkout Sessions write, Refunds write
