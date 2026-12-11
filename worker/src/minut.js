@@ -125,7 +125,7 @@ export function message(r, stage) {
 }
 
 // Returns the Google account email if the bearer token is a valid Google ID token of the host.
-async function googleUser(env, auth) {
+export async function googleUser(env, auth) {
   const token = auth.replace(/^Bearer\s+/i, '');
   if (!token || !env.MINUT_GOOGLE_EMAIL_SHA256) return null;
   const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`);

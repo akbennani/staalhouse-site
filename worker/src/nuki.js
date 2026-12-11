@@ -86,7 +86,7 @@ export async function runNuki(env) {
   }
 }
 
-async function smartlockId(env) {
+export async function smartlockId(env) {
   if (env.NUKI_SMARTLOCK_ID) return env.NUKI_SMARTLOCK_ID;
   const locks = await nuki(env, '/smartlock');
   if (locks.length !== 1) throw new Error(`nuki: found ${locks.length} locks, set NUKI_SMARTLOCK_ID to one of ${locks.map((l) => `${l.smartlockId} (${l.name})`).join(', ')}`);
@@ -94,7 +94,7 @@ async function smartlockId(env) {
 }
 
 // Accepted stays by reservation code, check-in from 60 days ago up to 8 days ahead.
-async function reservations(env, now) {
+export async function reservations(env, now) {
   const props = (env.NUKI_PROPERTIES || '').split(',').map((s) => s.trim()).filter(Boolean);
   const day = (t) => new Date(t).toISOString().slice(0, 10);
   const stays = new Map();
@@ -147,7 +147,7 @@ function message(r, pin, env) {
   return TEXT[lang](name, pin, { from: fmt(Date.parse(r.check_in) - early), until: fmt(Date.parse(r.check_out) + late) });
 }
 
-async function nuki(env, path, { method = 'GET', body } = {}) {
+export async function nuki(env, path, { method = 'GET', body } = {}) {
   const r = await fetch(NUKI + path, {
     method,
     headers: { Authorization: `Bearer ${env.NUKI_API_TOKEN}`, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },

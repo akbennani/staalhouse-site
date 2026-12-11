@@ -41,3 +41,9 @@ When the Minut sensor in The Staal House warns about noise, the guest who is sta
 Minut's API is only in the Pro plan, so this works from Minut's alert emails instead: a Google Apps Script in your Gmail (`../apps-script/minut-to-worker.gs`) checks every minute for new Minut emails and posts them to `POST /minut-alert`. It signs each call with a Google ID token of your account; the worker only accepts your account (`MINUT_GOOGLE_EMAIL_SHA256`). No extra keys or secrets are needed. When a guest gets a message (or would get one in test mode), the script emails you a short summary.
 
 Setup: create a project on script.google.com, paste `minut-to-worker.gs` and `appsscript.json` (show the manifest in the project settings), run `setup()` once and allow access. `MINUT_SEND_MESSAGES = "0"` in `wrangler.toml` is a test mode: you get the summary emails, guests get nothing. Set it to `"1"` when the texts and timing look right.
+
+## Guest is in
+
+The first time a guest opens the front door with their own Keypad code, you get an email: "Gast binnen: <name> (<time>)", with the booking, number of guests and check-out. Only once per stay; the cleaner's and your own codes never trigger it.
+
+The same Apps Script as the Minut alerts asks the worker every 5 minutes (`GET /nuki-arrivals`, `src/arrivals.js`). The worker reads the Nuki activity log for keypad openings by `SH <reservation code>` codes and adds the guest's name from Hospitable; the script remembers which stays it already emailed. Setup: paste the new `minut-to-worker.gs` over the old one and run `setup()` once more. Stays that came in before that get no email.
