@@ -2,8 +2,10 @@
 // GET  /quote?home=staal&arrive=YYYY-MM-DD&leave=YYYY-MM-DD&guests=N  -> live price + availability from Hospitable
 // POST /checkout  {home, arrive, leave, guests, name, email, message}  -> Stripe Checkout URL for a 1/3 deposit
 // POST /stripe-webhook  -> on payment, blocks the dates in Hospitable (or refunds if they are gone)
+// POST /minut-alert     -> Minut noise email (via Apps Script) -> friendly message to the current guest (src/minut.js)
 
 import { runNuki } from './nuki.js';
+import { minutAlert } from './minut.js';
 
 const HOMES = {
   staal: { uuid: 'c38894d5-b84b-4819-a6d5-fea30183cc75', name: 'The Staal House', maxGuests: 4, feeVar: 'CLEANING_FEE_STAAL', page: '/' },
@@ -37,6 +39,10 @@ export default {
       }
       if (url.pathname === '/checkout' && req.method === 'POST') {
         return json(await checkout(env, await req.json()), 200, cors);
+      }
+      if (url.pathname === '/minut-alert' && req.method === 'POST') {
+        const r = await minutAlert(env, req);
+        return json(r.body, r.status);
       }
       if (url.pathname === '/stripe-webhook' && req.method === 'POST') {
         return await webhook(env, req);

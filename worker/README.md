@@ -28,3 +28,16 @@ Every 15 minutes the worker also gives each Hospitable reservation of The Staal 
 - Direct bookings from the website are calendar blocks, not reservations, so they get no code automatically.
 
 Setup: in Nuki Web (web.nuki.io) go to API, generate an API token with the smart lock and authorization scopes, and add it as GitHub secret `NUKI_API_TOKEN`. Run the deploy action. `NUKI_SEND_MESSAGES = "0"` in `wrangler.toml` is a test mode: codes appear in the Nuki app, but guests get nothing. Set it to `"1"` when the codes look right.
+
+## Minut noise alerts
+
+When the Minut sensor in The Staal House warns about noise, the guest who is staying gets a friendly message in the reservation thread (`src/minut.js`), in their language:
+
+- 1st warning: a friendly "please keep it down a little".
+- 2nd warning (10 minutes later, still loud): a firmer message about the neighbours and quiet after 22:00.
+- 3rd warning and "It's quiet": nothing to the guest; you already get Minut's own alert.
+- Never the same message twice to one stay within an hour, and nothing when nobody is staying.
+
+Minut's API is only in the Pro plan, so this works from Minut's alert emails instead: a Google Apps Script in your Gmail (`../apps-script/minut-to-worker.gs`) checks every minute for new Minut emails and posts them to `POST /minut-alert`. It signs each call with a Google ID token of your account; the worker only accepts your account (`MINUT_GOOGLE_EMAIL_SHA256`). No extra keys or secrets are needed. When a guest gets a message (or would get one in test mode), the script emails you a short summary.
+
+Setup: create a project on script.google.com, paste `minut-to-worker.gs` and `appsscript.json` (show the manifest in the project settings), run `setup()` once and allow access. `MINUT_SEND_MESSAGES = "0"` in `wrangler.toml` is a test mode: you get the summary emails, guests get nothing. Set it to `"1"` when the texts and timing look right.
