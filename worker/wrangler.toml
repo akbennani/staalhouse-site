@@ -2,6 +2,10 @@ name = "staalhouse-booking"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
+# Every 15 minutes: Nuki Keypad codes per reservation (src/nuki.js).
+[triggers]
+crons = ["*/15 * * * *"]
+
 [vars]
 SITE_ORIGIN = "https://staalhouse.com"
 # Amsterdam tourist tax, as a fraction of the stay price. 0.125 in 2026; 0.16 from 2027.
@@ -15,7 +19,20 @@ CLEANING_FEE_DESIGNER = "0"
 # How far ahead guests can book, in days.
 MAX_DAYS_AHEAD = "365"
 
+# Nuki Keypad codes (src/nuki.js). Homes that use the Nuki front door, comma-separated Hospitable property UUIDs.
+NUKI_PROPERTIES = "c38894d5-b84b-4819-a6d5-fea30183cc75"
+# Make the code this many days before check-in, send it this many hours before check-in
+# (the Hospitable check-in instructions go out 48 hours before, at 15:00).
+NUKI_CREATE_DAYS_BEFORE = "7"
+NUKI_SEND_HOURS_BEFORE = "47"
+# The code works from check-in minus / until check-out plus these hours (bag drop 11:30, bag pick-up 14:00).
+NUKI_EARLY_HOURS = "4"
+NUKI_LATE_HOURS = "3"
+# "0" = test mode: codes are made in Nuki, but guests get no message. "1" = send codes to guests.
+NUKI_SEND_MESSAGES = "0"
+
 # Secrets (set with `wrangler secret put`, never in this file):
 #   STRIPE_SECRET_KEY       restricted key: Checkout Sessions write, Refunds write
 #   STRIPE_WEBHOOK_SECRET   whsec_... of the webhook endpoint
 #   HOSPITABLE_TOKEN        Hospitable Personal Access Token with Read + Write
+#   NUKI_API_TOKEN          Nuki Web API token (web.nuki.io > API), scopes for smart locks and their authorizations

@@ -3,6 +3,8 @@
 // POST /checkout  {home, arrive, leave, guests, name, email, message}  -> Stripe Checkout URL for a 1/3 deposit
 // POST /stripe-webhook  -> on payment, blocks the dates in Hospitable (or refunds if they are gone)
 
+import { runNuki } from './nuki.js';
+
 const HOMES = {
   staal: { uuid: 'c38894d5-b84b-4819-a6d5-fea30183cc75', name: 'The Staal House', maxGuests: 4, feeVar: 'CLEANING_FEE_STAAL', page: '/' },
   designer: { uuid: '0a74b582-9202-4ec3-a805-c6fdc2ca4a5c', name: 'The Designer Room', maxGuests: 2, feeVar: 'CLEANING_FEE_DESIGNER', page: '/designer-room.html' },
@@ -12,6 +14,9 @@ const STRIPE = 'https://api.stripe.com/v1';
 const DAY = 86400000;
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runNuki(env).catch((e) => console.error(e.stack || e)));
+  },
   async fetch(req, env) {
     const url = new URL(req.url);
     const cors = {
