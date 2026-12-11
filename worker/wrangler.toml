@@ -31,6 +31,15 @@ NUKI_LATE_HOURS = "3"
 # "0" = test mode: codes are made in Nuki, but guests get no message. "1" = send codes to guests.
 NUKI_SEND_MESSAGES = "0"
 
+# Minut noise alerts (src/minut.js). Minut's emails reach POST /minut-alert through ../apps-script/minut-to-worker.gs.
+MINUT_PROPERTY = "c38894d5-b84b-4819-a6d5-fea30183cc75"
+# SHA-256 of the host's Google account email (lower case, Gmail without dots): only that account may call /minut-alert.
+MINUT_GOOGLE_EMAIL_SHA256 = "643442bf5bd68da0282eb7d74c7ed958e1852d3e746bb5b67ea69e59c783bcd5"
+# The same guest message is not sent twice to a stay within this many minutes.
+MINUT_COOLDOWN_MINUTES = "60"
+# "0" = test mode: finds the guest and the text, but sends nothing. "1" = message guests.
+MINUT_SEND_MESSAGES = "0"
+
 # Secrets (set with `wrangler secret put`, never in this file):
 #   STRIPE_SECRET_KEY       restricted key: Checkout Sessions write, Refunds write
 #   STRIPE_WEBHOOK_SECRET   whsec_... of the webhook endpoint
