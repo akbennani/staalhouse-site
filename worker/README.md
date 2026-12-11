@@ -17,3 +17,14 @@ Small Cloudflare Worker that makes staalhouse.com bookable:
 7. Put the worker URL in `<meta name="booking-api" content="...">` in `index.html` and `designer-room.html`. Until then the form keeps working as the old email request.
 
 Prices, tourist tax, an optional direct discount and cleaning fees are set in `wrangler.toml`.
+
+## Nuki door codes
+
+Every 15 minutes the worker also gives each Hospitable reservation of The Staal House its own Nuki Keypad code (`src/nuki.js`):
+
+- 7 days before check-in it makes a 6-digit code in Nuki named `SH <reservation code>`, valid from check-in minus 4 hours until check-out plus 3 hours.
+- 47 hours before check-in (just after Hospitable's check-in instructions) it sends the code to the guest in the reservation thread, in the guest's language (EN, NL, FR, DE, ES, IT). It checks the thread first, so a guest never gets it twice. Late bookings get it within 15 minutes.
+- When dates change, the code moves along. Codes of cancelled or finished stays are deleted. Codes not starting with `SH ` (your own, the cleaner's) are never touched.
+- Direct bookings from the website are calendar blocks, not reservations, so they get no code automatically.
+
+Setup: in Nuki Web (web.nuki.io) go to API, generate an API token with the smart lock and authorization scopes, and add it as GitHub secret `NUKI_API_TOKEN`. Run the deploy action. `NUKI_SEND_MESSAGES = "0"` in `wrangler.toml` is a test mode: codes appear in the Nuki app, but guests get nothing. Set it to `"1"` when the codes look right.

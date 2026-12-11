@@ -27,7 +27,8 @@ jobs:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           HOSPITABLE_TOKEN: ${{ secrets.HOSPITABLE_TOKEN }}
+          NUKI_API_TOKEN: ${{ secrets.NUKI_API_TOKEN }}
         run: |
-          for name in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET HOSPITABLE_TOKEN; do
+          for name in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET HOSPITABLE_TOKEN NUKI_API_TOKEN; do
             if [ -n "${!name}" ]; then printf '%s' "${!name}" | npx --yes wrangler@4 secret put "$name"; fi
           done
