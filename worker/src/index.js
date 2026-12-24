@@ -114,7 +114,7 @@ async function calendar(env, home, arrive, leave) {
 }
 
 // Price and availability for a stay. Throws UserError when it cannot be booked.
-async function priceStay(env, v, { ignoreNote } = {}) {
+async function priceStay(env, v, { ignoreNote, ownCode } = {}) {
   const days = await calendar(env, v.home, v.arrive, v.leave);
   const first = days[iso(v.arrive)];
   const last = days[iso(v.leave)];
@@ -127,7 +127,7 @@ async function priceStay(env, v, { ignoreNote } = {}) {
   for (let t = v.arrive.getTime(); t < v.leave.getTime(); t += DAY) {
     const date = iso(new Date(t));
     const d = days[date];
-    const ours = ignoreNote && d && (d.note || '').includes(ignoreNote);
+    const ours = d && ((ignoreNote && (d.note || '').includes(ignoreNote)) || (ownCode && d.reservation_code === ownCode));
     if (!d || (!d.status.available && !ours)) throw new UserError('Sorry, these dates are not available. Please try other dates.');
     if (d.price.currency !== 'EUR') throw new Error('Unexpected currency ' + d.price.currency);
     nightly.push({ date, amount: Math.round(d.price.amount * (1 - discount)) });
@@ -206,7 +206,7 @@ async function checkout(env, p) {
     name: `Deposit · ${v.home.name}`,
     description: `${desc}. Total ${eur(price.total)} incl. ${eur(price.tax)} tourist tax. You pay 1/3 now; the remaining ${eur(price.balance)} is due on arrival.`,
   } }, quantity: 1 }];
-  const metadata = { home: p.home, arrive: iso(v.arrive), leave: iso(v.leave), guests: String(v.guests), name, total: String(price.total), deposit: String(price.deposit), balance: String(price.balance), message };
+  const metadata = { home: p.home, arrive: iso(v.arrive), leave: iso(v.leave), guests: String(v.guests), name, stay: String(price.stay), tax: String(price.tax), total: String(price.total), deposit: String(price.deposit), balance: String(price.balance), message };
   const session = await stripe(env, '/checkout/sessions', {
     mode: 'payment',
     line_items: items,
@@ -217,7 +217,7 @@ async function checkout(env, p) {
     success_url: `${env.SITE_ORIGIN}/booking-confirmed.html?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${env.SITE_ORIGIN}${v.home.page}#book`,
     metadata,
-    payment_intent_data: { description: `${v.home.name} · ${desc} · ${name}`, metadata },
+    payment_intent_data: { receipt_email: email, description: `New direct booking · ${v.home.name} · ${desc} · ${name}`, metadata },
     phone_number_collection: { enabled: true },
   });
   return { url: session.url };
@@ -252,8 +252,9 @@ async function webhook(env, req) {
   v.nights = Math.round((v.leave - v.arrive) / DAY);
   // The session id is written into the calendar note, so a retried webhook sees its own block as available.
   const tag = `Stripe ${s.id}`;
+  const code = 'WEB-' + s.id.slice(-8).toUpperCase();
   try {
-    await priceStay(env, { ...v, guests: Number(m.guests) }, { ignoreNote: tag });
+    await priceStay(env, { ...v, guests: Number(m.guests) }, { ignoreNote: tag, ownCode: code });
   } catch (e) {
     if (!(e instanceof UserError)) throw e;
     // Dates were taken between quote and payment: refund in full.
@@ -261,7 +262,37 @@ async function webhook(env, req) {
     console.warn(`Refunded ${s.id}: ${e.message}`);
     return new Response('refunded');
   }
-  const note = `Direct booking: ${m.name} (${s.customer_details?.email || ''}${s.customer_details?.phone ? ', ' + s.customer_details.phone : ''}), ${m.guests} guests. Total €${(Number(m.total) / 100).toFixed(2)} incl. tourist tax; deposit €${(Number(m.deposit) / 100).toFixed(2)} paid, €${(Number(m.balance) / 100).toFixed(2)} due on arrival. ${tag}`;
+  const cal = await calendar(env, v.home, v.arrive, v.leave);
+  const nights = [];
+  for (let t = v.arrive.getTime(); t < v.leave.getTime(); t += DAY) nights.push(iso(new Date(t)));
+  if (nights.every((d) => cal[d] && cal[d].reservation_code === code)) return new Response('already reserved');
+  const email = s.customer_details?.email || '';
+  const phone = s.customer_details?.phone || '';
+  const note = `Direct booking via staalhouse.com: ${m.name} (${email}${phone ? ', ' + phone : ''}), ${m.guests} guests. Total €${(Number(m.total) / 100).toFixed(2)} incl. tourist tax; deposit €${(Number(m.deposit) / 100).toFixed(2)} paid, €${(Number(m.balance) / 100).toFixed(2)} due on arrival. ${tag}`;
+  const total = Number(m.total);
+  const tax = m.tax ? Number(m.tax) : Math.round(total - total / (1 + taxRate(env, v.arrive)));
+  const stay = m.stay ? Number(m.stay) : total - tax;
+  // "DUPONT Marie" style (surname first in capitals) is common on cards and forms.
+  let parts = String(m.name).trim().split(/\s+/);
+  if (parts.length > 1 && parts[0].length > 1 && parts[0] === parts[0].toUpperCase() && parts[1] !== parts[1].toUpperCase()) parts = [...parts.slice(1), parts[0]];
+  try {
+    await hospitable(env, '/reservations', { method: 'POST', body: JSON.stringify({
+      property_id: v.home.uuid,
+      check_in: m.arrive,
+      check_out: m.leave,
+      guests: { adults: Number(m.guests) },
+      guest: { first_name: parts.slice(0, -1).join(' ') || parts[0], last_name: parts.length > 1 ? parts[parts.length - 1] : parts[0], email, ...(phone ? { phone } : {}) },
+      language: 'en',
+      channel: 'Direct (staalhouse.com)',
+      reservation_code: code,
+      notes: note,
+      financials: { currency: 'EUR', accommodation: stay, pass_through_taxes: tax },
+    }) });
+    return new Response('reserved');
+  } catch (e) {
+    // Could not create a reservation: at least block the nights so nobody else can book them.
+    console.error(`Reservation for ${s.id} failed, blocking instead: ${e.message}`);
+  }
   const dates = [];
   for (let t = v.arrive.getTime(); t < v.leave.getTime(); t += DAY) dates.push({ date: iso(new Date(t)), available: false, note });
   await hospitable(env, `/properties/${v.home.uuid}/calendar`, { method: 'PUT', body: JSON.stringify({ dates }) });
